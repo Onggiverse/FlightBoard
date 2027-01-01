@@ -333,11 +333,12 @@ Casual posters show a landmark of the city where the flight goes, or where an ar
 
 If your receiver software writes an `aircraft.json` in the format of readsb or dump1090, no code is needed: see [Receiver](HELP.md#receiver).
 
-1. **Read it.** In `board/feeds.py`, write a function like `read_receiver()`. It returns `parse(records)`. `parse()` in `board/aircraft.py` lists the names it understands, so translate your records to those.
-2. **Choose it.** Add a branch to `Feed._fetch()` that returns a name for the source and the aircraft.
-3. **Allow it.** Add its name to the check of `[data] source` in `board/__main__.py`.
-4. **Decide what it counts for.** The logbook takes only `receiver` and `demo`, so that it holds what your own radio heard. Leave an online source out of it.
-5. **Test it** with a saved example of its data, not with the network.
+1. **Ask for the right area.** If your source can limit its answer to a place, call `area(self.cfg)` from `board/area.py` before each request. It returns `lat`, `lon` and `miles`, the distance from the middle to the edge, with the owner's choice already in it. `read_online()` shows how.
+2. **Read it.** In `board/feeds.py`, write a function like `read_receiver()`. It returns `parse(records)`. `parse()` in `board/aircraft.py` lists the names it understands, so translate your records to those.
+3. **Choose it.** Add a branch to `Feed._fetch()` that returns a name for the source and the aircraft.
+4. **Allow it.** Add its name to the check of `[data] source` in `board/__main__.py`.
+5. **Decide what it counts for.** The logbook takes only `receiver` and `demo`, so that it holds what your own radio heard. Leave an online source out of it.
+6. **Test it** with a saved example of its data, not with the network.
 
 ### Test a change
 

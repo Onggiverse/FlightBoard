@@ -203,6 +203,8 @@ button:disabled { opacity: .5; cursor: default; }
       <label for="latitude">Latitude</label><input id="latitude" autocomplete="off" placeholder="33.6407" required>
       <label for="longitude">Longitude</label><input id="longitude" autocomplete="off" placeholder="-84.4277" required>
       <small style="margin-top:8px">In a map app, press and hold on your house and copy the two numbers. In the United States, longitude starts with a minus sign.</small>
+      <label for="area_miles">Area to show, in miles around it</label><input id="area_miles" inputmode="numeric" autocomplete="off" placeholder="Automatic">
+      <small style="margin-top:8px">From 5 to 250, for the radar and the 3D airspace. Leave it blank to fit the range to the traffic.</small>
       <button class="go">Save location</button>
     </form>
     <form id="fields"><h2>Your airports</h2>
@@ -616,7 +618,7 @@ const OPTIONS = {
   scope(s, d, part) {
     const unit = d.distance_unit, c = s.choices;
     return styleOf(part) + `<h2>Range</h2><div class="three ranges" role="group" aria-label="Range, in ${esc(unit)}">${Object.entries(c.radar_range.values).sort(([a], [b]) => (a === "auto" ? 0 : Number(a)) - (b === "auto" ? 0 : Number(b))).map(([v, w]) => key("radar_range", v, v === "auto" ? w : `${w} ${unit}`)).join("")}</div>
-      <small>${d.radar_range === "auto" && s.range ? `Now ${esc(s.range)} ${esc(unit)} to the edge. ` : ""}${s.placed} aircraft with a position, ${s.unplaced} without.</small>`
+      <small>${d.radar_range === "auto" && s.range ? `Now ${esc(s.range)} ${esc(unit)} to the edge${has(d.area_miles) ? ", the area chosen in Settings" : ""}. ` : ""}${s.placed} aircraft with a position, ${s.unplaced} without.</small>`
       + (part === "airspace" ? group("airspace_tilt") : "")
       + switches(part) + group("radar_labels", "Labels") + `<h2>Aircraft</h2><div class="box">${Object.keys(SCOPE).map(counter).join("")}</div>`;
   },
@@ -775,7 +777,7 @@ const draw = {
     const zones = new Set([["New York (Eastern)", "America/New_York"], ["Chicago (Central)", "America/Chicago"], ["Denver (Mountain)", "America/Denver"], ["Phoenix", "America/Phoenix"], ["Los Angeles (Pacific)", "America/Los_Angeles"], ["Anchorage", "America/Anchorage"], ["Honolulu", "Pacific/Honolulu"]].map(z => z.join("|")));
     if (s.timezone && ![...zones].some(z => z.endsWith("|" + s.timezone))) zones.add(`${s.timezone}|${s.timezone}`);
     $("timezone").innerHTML = (s.timezone ? "" : `<option value="">Use the Pi's own setting</option>`) + [...zones].map(z => { const [n, v] = z.split("|"); return `<option value="${esc(v)}"${v === s.timezone ? " selected" : ""}>${esc(n)}</option>`; }).join("");
-    ["latitude", "longitude"].forEach(k => { $(k).value = s[k] ?? ""; });
+    ["latitude", "longitude", "area_miles"].forEach(k => { $(k).value = s[k] ?? ""; });
     filled = true;
   },
   System(s) {
@@ -826,11 +828,11 @@ $("pairform").onsubmit = async e => {
   try { await api("pair", { code: $("code").value }); $("code").value = ""; open("Display"); } catch (x) { toast(x.message); }
 };
 $("ask").onclick = () => api("code", {}).then(() => toast("Look at the display"), x => toast(x.message));
-const save = (form, keys) => {
+const save = (form, keys, blank = {}) => {   // blank: what an empty field stands for, where it means something
   $(form).onsubmit = async e => {
     e.preventDefault();
     const wanted = {};
-    keys.forEach(k => { if ($(k).value !== "") wanted[k] = $(k).value; });
+    keys.forEach(k => { const v = $(k).value.trim() || blank[k]; if (v) wanted[k] = v; });
     try { await api("settings", wanted); toast("Saved. The display is updating."); } catch (x) { toast(x.message); }
   };
 };
@@ -958,7 +960,7 @@ $("feeder").onsubmit = async e => {
   toast("Checking that address");
   try { await listen((await api("receivers", { address })).receivers[0]); $("receiver").value = ""; } catch (x) { toast(x.message); }
 };
-save("place", ["latitude", "longitude"]);
+save("place", ["latitude", "longitude", "area_miles"], { area_miles: "auto" });
 save("view", ["timezone"]);
 document.querySelectorAll("[data-do]").forEach(b => {
   b.onclick = async () => {

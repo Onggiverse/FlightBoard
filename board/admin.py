@@ -208,6 +208,8 @@ class Admin:
         with self.lock:
             card = card_values(self.board.card)
             keep = self.saved.setdefault("settings", {})
+            if "area_miles" in checked and checked["area_miles"] != (self.board.cfg["location"].get("area_mi") or "auto"):
+                checked.setdefault("radar_range", "auto")   # a range chosen earlier would hide the new area
             if "radar_style" in checked and "airspace_style" not in {**checked, **keep, **card}:   # the radar's style was once for both
                 checked["airspace_style"] = self.board.cfg["look"]["airspace_style"]
             for name, value in checked.items():

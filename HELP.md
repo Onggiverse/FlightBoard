@@ -129,10 +129,27 @@ Two QR codes open the live board and the admin page on a phone. They take turns 
 - **Aircraft without a position** can't be placed. The screen says how many there are.
 - An aircraft stays for 30 seconds after it was last heard, and the nearest 25 are drawn. Change both under **Display**, **Style & options**.
 - **Automatic** range fits most aircraft, so one far away does not squeeze the rest together. Those farther out wait on the edge with their distance.
+- To show a fixed area in place of Automatic, [choose its size](#the-area-on-the-map).
 - With the beam on, an aircraft moves when the beam passes it, as on a real radar.
 - The seven styles are inspired by equipment of the 1960s to the 2020s. They are not exact copies.
 
 This is a picture made from what aircraft broadcast. Never use it to fly or to direct aircraft.
+
+### The area on the map
+
+Your location is the middle of the radar and the 3D airspace. **Area to show** says how many miles around it they reach, from 5 to 250. Both are on the admin page under **Settings**, **Location**, or in `flight-board.txt`:
+
+```
+latitude = 33.6407
+longitude = -84.4277
+area_miles = 40
+```
+
+- Left blank, the range follows the traffic, as described above.
+- A distance under **Range** on the remote wins until you choose **Automatic** again, which returns to your area. Saving another area on the admin page does that by itself.
+- Your radio hears as far as before, and the flight list still has every flight. Aircraft outside the area are not drawn.
+- If the board takes its flights from the internet, it asks only for this area. With `show = overhead` it asks at least as far as `radius_miles` needs.
+- If your display is set to kilometers or nautical miles, the area is converted and rounded.
 
 ### The map on the ground
 
@@ -522,6 +539,7 @@ Most settings are on the admin page. All of these are in `flight-board.txt`:
 | Line | What it does | Default |
 |---|---|---|
 | `latitude`, `longitude` | Your location | Blank |
+| `area_miles` | [How much to show](#the-area-on-the-map) around your location on the radar and the 3D airspace, from 5 to 250 miles. Blank or `auto` fits the range to the traffic | Blank |
 | `airports` | Your home airport first, then others nearby, such as `ATL, PDK` | Blank |
 | `receiver` | [Another receiver](BUILD.md#use-a-receiver-you-already-have): its address, or `here` for one on this Pi. Blank uses the Pi's own radio | Blank |
 | `timezone` | Such as `America/Chicago` | The Pi's own |

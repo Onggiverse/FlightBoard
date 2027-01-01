@@ -14,6 +14,10 @@
 latitude =
 longitude =
 
+# How many miles around your location the radar and the 3D airspace show,
+# 5 to 250. Blank fits the range to the traffic. Example:   area_miles = 40
+area_miles =
+
 # Your time zone, such as America/New_York, America/Chicago, America/Denver
 # or America/Los_Angeles. Leave it blank to use the Pi's own setting.
 timezone =

@@ -76,6 +76,8 @@ class Radar:
         """The distance at the edge of the scope, in the unit people chose."""
         if look["radar_range"] != "auto":
             return int(look["radar_range"])
+        if self.loc.get("area_mi"):   # the owner has said how much to show, so it stays as it is
+            return max(1, round(self.loc["area_mi"] * PER_MI[look["distance_unit"]]))
         away = [t["distance"] for t in self.nearest()]   # one far aircraft must not squeeze all the others together
         far = (away[-1 - len(away) // STRAYS] if away else 20) * PER_MI[look["distance_unit"]]
         want = next((r for r in RANGES if r >= far), RANGES[-1])
@@ -89,7 +91,7 @@ class Radar:
         targets = [{k: v for k, v in t.items() if k not in ("marked", "seen", "trail")} | {"trail": list(t["trail"])} for t in self.nearest()]
         reach = self.range(look, now)
         for t in targets:
-            t["edge"] = look["radar_range"] == "auto" and t["distance"] * PER_MI[look["distance_unit"]] > reach
+            t["edge"] = look["radar_range"] == "auto" and not self.loc.get("area_mi") and t["distance"] * PER_MI[look["distance_unit"]] > reach
         return {"middle": (self.loc["lat"], self.loc["lon"]), "targets": targets, "places": list({**self.places, **self.mine}.values()), "range": reach, "unplaced": max(0, heard - self.placed), "more": len(self.seen) - len(targets)}
 
 

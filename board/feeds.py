@@ -6,6 +6,7 @@ import urllib.request
 from pathlib import Path
 
 from .aircraft import parse
+from .area import area
 from .geo import NM_PER_MI
 
 USER_AGENT = "home-flight-board/1.0 (personal, non-commercial display)"
@@ -96,9 +97,8 @@ class Feed:
                     raise
         if time.time() - self._online_at >= ONLINE_EVERY_S:
             self._online_at = time.time()
-            loc = self.cfg["location"]
             try:
-                self._online = read_online(loc["lat"], loc["lon"], max(self.cfg["board"]["radius_mi"] * 1.2, 60 if self.cfg.get("look", {}).get("show", "all") == "all" else 0))
+                self._online = read_online(*area(self.cfg))
                 self._error = None
             except Exception as e:
                 self._error = e

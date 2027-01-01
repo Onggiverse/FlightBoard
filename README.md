@@ -225,6 +225,23 @@ Both ways install the newest version and keep it up to date. Setup takes up to a
 
 The display then shows a web address and a six-digit code. Open the address on your phone and [set your location](BUILD.md#6-set-your-location).
 
+### Choose the area on the map
+
+The radar and the 3D airspace are centered on your coordinates. Set them, and how many miles around them to show, in one of these places:
+
+- **Admin page:** open **Settings**, and fill in **Latitude**, **Longitude** and **Area to show** under **Location**. The display changes at once.
+- **SD card:** fill in `latitude`, `longitude` and `area_miles` in `flight-board.txt`.
+- **On a computer:** copy `config.example.toml` to `config.toml`, which git ignores, and fill in this part. Then start the board again.
+
+  ```toml
+  [location]
+  lat = 33.6407
+  lon = -84.4277
+  area_mi = 40    # 5 to 250. Leave it out to fit the range to the traffic
+  ```
+
+Coordinates are in decimal degrees: latitude from -90 to 90, longitude from -180 to 180, with a minus sign for south and west. The board has no place of its own, so it asks for one until both are set. [More about the area](HELP.md#the-area-on-the-map)
+
 ## Build it yourself
 
 ### Try it without a Pi

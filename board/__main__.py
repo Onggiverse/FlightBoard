@@ -44,6 +44,7 @@ log = logging.getLogger("board")
 
 
 FIELDS = {"latitude": ("location", "lat", float, -90, 90), "longitude": ("location", "lon", float, -180, 180),
+          "area_miles": ("location", "area_mi", int, 5, 250),
           "radius_miles": ("board", "radius_mi", float, 1, 200), "rows": ("board", "rows", int, 1, look.MOST), "page_seconds": ("board", "page_seconds", int, 0, 120),
           "lowest_altitude_feet": ("board", "min_altitude_ft", int, 0, 40000),
           "radar_seconds": ("radar", "keep_s", int, 5, 600), "radar_flights": ("radar", "flights", int, 1, 100)}
@@ -71,6 +72,8 @@ def check_setting(name, value):
     if name in SWITCHES:
         ok = value.lower() in ("on", "off")
         return (value.lower(), None) if ok else (None, f"{name} can't be \u201c{value[:20]}\u201d. It should be on or off.")
+    if name == "area_miles" and value.lower() == "auto":
+        return "auto", None
     if name not in FIELDS:
         return None, f"There is no setting called {name[:20]}."
     _, _, kind, low, high = FIELDS[name]
@@ -79,6 +82,8 @@ def check_setting(name, value):
         if not low <= number <= high:
             raise ValueError
     except ValueError:
+        if name == "area_miles":
+            return None, f"{name} can't be \u201c{value[:20]}\u201d. It should be a whole number from {low} to {high}, or auto."
         return None, f"{name} can't be \u201c{value[:20]}\u201d. It should be a number from {low} to {high}."
     return number, None
 
@@ -113,6 +118,8 @@ def put(cfg, name, value):
         cfg.setdefault("updates", {})["auto"] = value == "on"
     elif name == "web_page":
         cfg.setdefault("server", {})["host"] = "0.0.0.0" if value == "on" else "127.0.0.1"
+    elif name == "area_miles" and value == "auto":
+        cfg.setdefault("location", {})["area_mi"] = None
     else:
         section, key, *_ = FIELDS[name]
         cfg.setdefault(section, {})[key] = value
@@ -129,9 +136,25 @@ def card_settings(path):
         if problem:
             return out, problem
         put(out, name, value)
-    if len(out.get("location", {})) == 1:
+    if ("lat" in out.get("location", {})) != ("lon" in out.get("location", {})):
         return out, "Both latitude and longitude are needed."
     return out, None
+
+
+def check_location(cfg):
+    """Checks a place that was typed into config.toml. Returns a problem, or None. A bad place is taken out, so that nothing works with it."""
+    loc = {k: v for k, v in cfg["location"].items() if v is not None}
+    problem = "Both latitude and longitude are needed." if ("lat" in loc) != ("lon" in loc) else None
+    for name, (section, key, *_) in FIELDS.items():
+        if section == "location" and key in loc:
+            value, wrong = check_setting(name, str(loc[key]))
+            problem = problem or wrong
+            if value in (None, "auto"):
+                del loc[key]
+            else:
+                loc[key] = value
+    cfg["location"] = {"lat": None, "lon": None, **({} if problem else loc)}
+    return problem
 
 
 def load_config(path, card=CARD_SETTINGS, phone=PHONE_SETTINGS):
@@ -152,6 +175,8 @@ def load_config(path, card=CARD_SETTINGS, phone=PHONE_SETTINGS):
             put(cfg, name, choice["value"])
             if name == "latitude":
                 cfg["problem"] = None
+    wrong = check_location(cfg)
+    cfg["problem"] = cfg["problem"] or wrong
     if cfg["data"]["source"] not in ("auto", "receiver", "online", "demo"):
         raise SystemExit("config.toml: [data] source must be auto, receiver, online or demo")
     if not 1 <= cfg["board"]["rows"] <= look.MOST:
@@ -419,7 +444,8 @@ class Board:
         if (feeder or "") != (was or ""):
             self.radio.start()
         set_clock(cfg)
-        moved = cfg["location"] != self.cfg["location"] or bool(cfg.get("problem")) or bool(self.cfg.get("problem"))
+        place = lambda c: (c["location"]["lat"], c["location"]["lon"])
+        moved = place(cfg) != place(self.cfg) or bool(cfg.get("problem")) or bool(self.cfg.get("problem"))
         before, was_on = self.look, self.cfg["look"]["view"] == "surprise"
         self.cfg = self.radio.cfg = self.feed.cfg = cfg
         if cfg["look"]["view"] == "surprise" and not was_on:
@@ -430,7 +456,8 @@ class Board:
             self.scope = Radar(cfg["location"], cfg["radar"])
             self.replay.configure(cfg["location"], cfg["radar"])
             self.state = self.empty()
-        else:   # only the look or the list changed, so what is known about the flights stays
+        else:   # only the look, the list or the size of the area changed, so what is known about the flights stays
+            self.scope.loc = self.replay.loc = self.replay.radar.loc = cfg["location"]
             self.replay.rules = self.replay.radar.rules = cfg["radar"]
             self.picker.b, self.scope.rules = self.rules(), cfg["radar"]
 

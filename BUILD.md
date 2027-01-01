@@ -219,7 +219,7 @@ The board needs this to work out how far away each plane is.
 2. Enter the six-digit code from the display. You do this once per phone.
 3. Tap **Update location**, type your address, town or ZIP code, and choose the result.
 
-You can do this while setup is still running.
+You can do this while setup is still running. To fix how far around you the radar reaches, [choose the area](HELP.md#the-area-on-the-map).
 
 While you are there, add your home airport under **Settings**, and its code will [stand out on the board](HELP.md#your-airports).
 

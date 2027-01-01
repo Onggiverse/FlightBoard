@@ -5,6 +5,9 @@
 # or leave these out and use Update location on the admin page.
 # lat = 33.6407
 # lon = -84.4277
+# How many miles around it the radar and the 3D airspace show, 5 to 250. Online sources look only that far too.
+# Without it, the range follows the traffic.
+# area_mi = 40
 
 [airports]
 watch = ""            # your home airport first, then others nearby, such as "ATL, PDK". Their codes stand out.
