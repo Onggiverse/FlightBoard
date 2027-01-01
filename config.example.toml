@@ -48,7 +48,7 @@ flights = 25          # at most this many are drawn, nearest first, 1 to 100
 
 [updates]
 auto = true           # install new versions by itself, within about 15 minutes
-from = "https://github.com/MikeBengtson/flight-board/releases/latest/download"
+from = "https://github.com/Onggiverse/FlightBoard/releases/latest/download"
 
 [server]
 host = "127.0.0.1"    # use "0.0.0.0" to open the board from other devices at home. Only home addresses are answered.

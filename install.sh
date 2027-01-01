@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Puts the flight board on a fresh Raspberry Pi OS. Sign in to the Pi, then run this from the folder:   ./install.sh
 # or, once a version is published, without downloading anything first:
-#   curl -fsSL https://github.com/MikeBengtson/flight-board/releases/latest/download/install.sh | bash
+#   curl -fsSL https://github.com/Onggiverse/FlightBoard/releases/latest/download/install.sh | bash
 #
 # Already have a receiver? The installer asks for its address, so this Pi needs no radio. Or give it in advance:
 #   curl -fsSL .../install.sh | FLIGHT_BOARD_FEEDER=192.168.1.50 bash
@@ -9,7 +9,7 @@
 # It asks only for what is missing: the Wi-Fi only if there is no internet, and a name only if the Pi has the standard one.
 # Your location and time zone come from your phone afterward. Run it again at any time; your settings and logbook stay.
 set -euo pipefail
-FROM=${FLIGHT_BOARD_FROM:-https://github.com/MikeBengtson/flight-board/releases/latest/download}
+FROM=${FLIGHT_BOARD_FROM:-https://github.com/Onggiverse/FlightBoard/releases/latest/download}
 
 main() {
   [ "$(uname -s)" = Linux ] && command -v apt-get >/dev/null && command -v systemctl >/dev/null ||

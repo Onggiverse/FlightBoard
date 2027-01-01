@@ -2,6 +2,10 @@
 
 This project's own code and guides are under the [MIT License](LICENSE). Everything below belongs to others and keeps its own terms.
 
+## The original project
+
+This is a changed copy of [MikeBengtson/flight-board](https://github.com/MikeBengtson/flight-board), MIT License, Copyright (c) 2026 The Flight board authors ([copy](LICENSE)).
+
 ## Aircraft pictures
 
 From [flight-board](https://github.com/joemeyer76/flight-board) by joemeyer76, MIT License ([copy](web/art/LICENSE)). Its author made them with an AI image tool. The nameplates were cropped and the files converted to WebP. The label cropping, picture matching and 16-bit screen conversion follow that project's methods.
