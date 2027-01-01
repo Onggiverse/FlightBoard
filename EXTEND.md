@@ -338,6 +338,7 @@ If your receiver software writes an `aircraft.json` in the format of readsb or d
 3. **Choose it.** Add a branch to `Feed._fetch()` that returns a name for the source and the aircraft.
 4. **Allow it.** Add its name to the check of `[data] source` in `board/__main__.py`.
 5. **Decide what it counts for.** The logbook takes only `receiver` and `demo`, so that it holds what your own radio heard. Leave an online source out of it.
+   **A service with a key**, such as FlightAware, goes in a file of its own. `board/fr24.py` is the example: a class with `fetch(lat, lon, miles)`, settings in a section of `config.example.toml`, and a limit on what it spends. Add the class to `KEYED` in `board/feeds.py`, check its settings in `load_config()`, and add its name to the sources that are not a radio in `board/direct.py` and `web/board.js`.
 6. **Test it** with a saved example of its data, not with the network.
 
 ### Test a change

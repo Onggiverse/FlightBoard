@@ -29,10 +29,18 @@ show = "all"          # "all" lists everything heard. "overhead" keeps to radius
 # "auto"     your antenna, falling back to online data if the receiver stops
 # "receiver" your antenna only
 # "online"   no antenna needed
+# "flightradar24"  no antenna needed, with your own paid API key. See [flightradar24] below
 # "demo"     made-up flights, for trying the screen out
 source = "receiver"
 receiver = "/run/readsb/aircraft.json"   # a file, or an http:// address on your network
 routes = true         # look up where flights are coming from and going to (needs internet)
+
+[flightradar24]
+# Only for source = "flightradar24". Every aircraft in every answer costs credits: see README.md before you change these.
+key = ""               # your API key. Keep it in config.toml only, or in the environment variable FR24_API_TOKEN.
+poll_seconds = 60      # how often to ask, 10 or more
+max_flights = 20       # the most aircraft to pay for in one answer
+monthly_credits = 30000 # what your plan includes. The board stops for the day after 1/31 of it.
 
 [radar]
 keep_s = 30           # an aircraft stays on the flight list, radar and 3D airspace this long after it was last heard, 5 to 600

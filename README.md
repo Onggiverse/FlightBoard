@@ -242,6 +242,64 @@ The radar and the 3D airspace are centered on your coordinates. Set them, and ho
 
 Coordinates are in decimal degrees: latitude from -90 to 90, longitude from -180 to 180, with a minus sign for south and west. The board has no place of its own, so it asks for one until both are set. [More about the area](HELP.md#the-area-on-the-map)
 
+### Use Flightradar24 instead of a radio
+
+Without a radio, the board can take its flights from the official [Flightradar24 API](https://fr24api.flightradar24.com). **It costs money for every aircraft in every answer, and the smallest plan does not pay for a board that runs all day.** To run all day for free, set `source = "online"` under `[data]` instead. It needs no key, and asks adsb.lol and adsb.fi every 5 seconds.
+
+1. Make an account at [fr24api.flightradar24.com](https://fr24api.flightradar24.com) and choose a plan. A normal Flightradar24 subscription does not include the API.
+2. Under **Key management**, create a token. It is shown only once. A sandbox token does not work here.
+3. Copy `config.example.toml` to `config.toml` if you have none yet, and change these parts. Git ignores that file.
+
+   ```toml
+   [location]
+   lat = 33.6407
+   lon = -84.4277
+
+   [data]
+   source = "flightradar24"   # "receiver" goes back to your radio
+
+   [flightradar24]
+   key = "your token"
+   poll_seconds = 60          # how often to ask, 10 or more
+   max_flights = 20           # the most aircraft to pay for in one answer. Explorer never gives more than 20
+   monthly_credits = 30000    # what your plan includes
+   ```
+
+   The key can also be in the environment variable `FR24_API_TOKEN`. It stays on the computer that runs the board: no page and no message ever holds it.
+4. Try it once. This spends the credits of one answer, lists the aircraft, and says what your settings would cost:
+
+   ```bash
+   python3 -m board.fr24
+   ```
+
+5. Start the board with `python3 -m board`, or restart it if it is running.
+
+**What it costs.** Each aircraft in an answer costs 6 credits, and an answer without aircraft costs 1. Around the clock for 30 days:
+
+| Ask every | 1 aircraft nearby | 3 aircraft | 10 aircraft |
+|---|---|---|---|
+| 10 seconds | 1,555,200 | 4,665,600 | 15,552,000 |
+| **60 seconds** (default) | **259,200** | **777,600** | **2,592,000** |
+| 5 minutes | 51,840 | 155,520 | 518,400 |
+| 30 minutes | 8,640 | 25,920 | 86,400 |
+
+| Plan | Price a month | Credits | Runs each day at 60 seconds with 3 aircraft |
+|---|---|---|---|
+| Explorer | $9 | 30,000 | About 55 minutes |
+| Essential | $90 | 333,000 | About 10 hours |
+| Advanced | $900 | 4,050,000 | All day |
+
+These are the prices of January 2027, so [check them](https://fr24api.flightradar24.com/docs/credit-overview).
+
+- **The board never spends more than a day's share**, 1/31 of `monthly_credits`. Then the display says so, and flights come back at midnight UTC. Set `monthly_credits` to what your plan includes. The count is the board's own, so other programs with the same account are not in it.
+- **It asks for a small area:** the `area_mi` you [chose](#choose-the-area-on-the-map), or else just over `radius_mi`, which is 12 miles. A larger area costs more. When there are more aircraft than `max_flights`, Flightradar24 decides which ones you get, not always the nearest.
+- **Heights the board hides are not paid for:** it asks only for those between `min_altitude_ft` and `max_altitude_ft`.
+- Between two answers the flights stand still on the map.
+- The logbook, stats, DVR, signal bars and emergency alerts count only what your own radio hears, so they stay empty.
+- Updates of the original project replace the board's files. While this source is only in your own copy, set `auto = false` under `[updates]`.
+
+**Not tried yet:** the real service with a real key. The tests use made-up answers in the form that its documents describe.
+
 ## Build it yourself
 
 ### Try it without a Pi

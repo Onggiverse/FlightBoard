@@ -996,7 +996,7 @@ class Painter:
         note, panel = None, s.get("panel") or {"tracking": 0, "new_types": 0, "latest_type": None, "codes": None}
         whole, foot = (0, 0, self.w, tall), (0, tall, self.w, self.foot)
         self.flights = {}
-        by_radio = s.get("source") != "demo" and s.get("mode") not in ("demo", "online")   # what the logbook and the stats count
+        by_radio = s.get("source") != "demo" and s.get("mode") not in ("demo", "online", "flightradar24")   # what the logbook and the stats count
         if s.get("logbook"):
             page = s["logbook"]
             yield "all", repr(page), whole, lambda: self.logbook(page), None
@@ -1018,7 +1018,7 @@ class Painter:
             pass   # history needs no radio
         elif s["status"] == "no_data":
             feeder = s.get("feeder")
-            note = ("No aircraft data", "Check that the USB receiver is plugged in, and the network connection." if not feeder else
+            note = ("No aircraft data", s["problem"] if s.get("problem") else "Check that the USB receiver is plugged in, and the network connection." if not feeder else
                     "The receiver software on this Pi has stopped sending data." if feeder == "here" else f"The receiver at {feeder} is not answering. Check that it is on.")
         elif not self.live and not any(rows):
             note = quiet_sky(s, panel["tracking"])

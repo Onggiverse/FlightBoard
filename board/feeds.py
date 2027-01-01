@@ -1,10 +1,11 @@
-"""Where aircraft positions come from: your receiver, online networks, or the demo."""
+"""Where aircraft positions come from: your receiver, online networks, a service with your own key, or the demo."""
 import json
 import time
 import urllib.error
 import urllib.request
 from pathlib import Path
 
+from . import fr24
 from .aircraft import parse
 from .area import area
 from .geo import NM_PER_MI
@@ -16,6 +17,8 @@ ONLINE = [
 ]
 ONLINE_EVERY_S = 5
 STALE_S = 30
+KEYED = {"flightradar24": fr24.FlightRadar24}   # services that need the owner's key. Each has its settings in a section of the same name
+SOURCES = ("auto", "receiver", "online", "demo", *KEYED)
 LAST = {}   # where -> (when, the receiver's last answer), so that the radio page need not ask again
 
 
@@ -64,9 +67,11 @@ class Feed:
     heard holds every aircraft from the last answer, for the logbook.
     """
 
-    def __init__(self, cfg):
+    def __init__(self, cfg, folder=None):
+        """folder: where a service with a key remembers what it has used up."""
         self.cfg = cfg
         self.mode = cfg["data"]["source"]
+        self.keyed = KEYED[self.mode](cfg[self.mode], cfg["board"], folder and Path(folder) / f"{self.mode}.json") if self.mode in KEYED else None
         self._online_at, self._online, self._error = 0.0, None, None
         self.receiver_error, self.heard = None, []
         from .receivers import Finder
@@ -85,6 +90,8 @@ class Feed:
         if self.mode == "demo":
             from . import demo
             return "demo", parse(demo.payload(self.cfg["location"], time.time()))
+        if self.keyed:
+            return self.keyed.fetch(*area(self.cfg, otherwise=0))   # every flight costs money there, so no more than is overhead unless the owner wants it
         if self.mode in ("auto", "receiver"):
             try:
                 planes = read_receiver(self.receiver())

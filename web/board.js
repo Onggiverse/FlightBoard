@@ -318,7 +318,7 @@ function draw(s) {
   if (s.status === "starting") message("Starting up", "Flights appear in a few seconds.");
   else if (s.status === "settings") message("Set your location", s.problem
     || "Choose Admin at the bottom of this page.");
-  else if (s.status === "no_data" && s.view !== "airport") message("No aircraft data", s.feeder ? (s.feeder === "here" ? "The receiver software on this Pi has stopped sending data." : `The receiver at ${s.feeder} is not answering. Check that it is on.`)
+  else if (s.status === "no_data" && s.view !== "airport") message("No aircraft data", s.problem ? s.problem : s.feeder ? (s.feeder === "here" ? "The receiver software on this Pi has stopped sending data." : `The receiver at ${s.feeder} is not answering. Check that it is on.`)
     : s.mode === "receiver"
     ? "Check that the USB receiver is plugged in, then restart it: sudo systemctl restart readsb"
     : "The receiver and the online backup are both silent. Check the USB receiver and the Wi-Fi.");
@@ -333,7 +333,7 @@ function draw(s) {
   set($("more"), s.notice ? s.notice : !s.extra ? "" : (s.turning ? `Page ${s.page} of ${s.pages}, ${s.order || "nearest"} first` : `${s.extra} more`) + (s.show === "overhead" ? ` within ${s.radius_mi} miles` : ""));
   set($("source"), s.status !== "ok" || !s.source || s.source === "receiver" ? "" : s.source === "demo" ? "Demo: invented flights" : `Online data from ${s.source}`);
   if (s.view === "airport" && s.source !== "demo") set($("source"), s.airport_online ? `Online data from ${s.airport_online}` : "");
-  const byRadio = s.source !== "demo" && !["demo", "online"].includes(s.mode);   // the same rule as frame() in board/direct.py
+  const byRadio = s.source !== "demo" && !["demo", "online", "flightradar24"].includes(s.mode);   // the same rule as frame() in board/direct.py
   const byEar = (!phone.matches && s.logbook || s.view === "stats" ? byRadio : s.view === "airport" ? s.airport_radio && s.source === "receiver" : s.status === "ok" && s.source === "receiver");
   $("radio").toggleAttribute("hidden", !byEar);
   $("live").hidden = !byEar || !!s.recorded;

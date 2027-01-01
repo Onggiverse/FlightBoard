@@ -16,10 +16,10 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qsl, unquote, urlsplit
 
-from . import airfield, airports, alarm, demo, detail, flyover, look, pages, plugins, qr, receivers, remote, surprise, terrain, tracks, update, watch
+from . import airfield, airports, alarm, demo, detail, flyover, fr24, look, pages, plugins, qr, receivers, remote, surprise, terrain, tracks, update, watch
 from .admin import Admin, same_site
 from .airframes import Airframes
-from .feeds import Feed
+from .feeds import KEYED, SOURCES, Feed
 from .follow import Along, Attend, Follow, comes_by
 from .geo import NM_PER_MI, bearing, distance_nm
 from .journey import Journeys
@@ -177,8 +177,10 @@ def load_config(path, card=CARD_SETTINGS, phone=PHONE_SETTINGS):
                 cfg["problem"] = None
     wrong = check_location(cfg)
     cfg["problem"] = cfg["problem"] or wrong
-    if cfg["data"]["source"] not in ("auto", "receiver", "online", "demo"):
-        raise SystemExit("config.toml: [data] source must be auto, receiver, online or demo")
+    if cfg["data"]["source"] not in SOURCES:
+        raise SystemExit(f"config.toml: [data] source must be one of: {', '.join(SOURCES)}")
+    if cfg["data"]["source"] == "flightradar24" and fr24.check(cfg["flightradar24"]):
+        raise SystemExit("config.toml: " + fr24.check(cfg["flightradar24"]))
     if not 1 <= cfg["board"]["rows"] <= look.MOST:
         raise SystemExit(f"config.toml: [board] rows must be between 1 and {look.MOST}")
     cfg["look"] = look.tidy(cfg.get("look", {}))
@@ -196,7 +198,8 @@ class Board:
         self.cfg, self.surprise, self.mine = cfg, surprise.Surprise(), []
         self.surprise.step(cfg["look"], time.time(), False)
         is_demo = cfg["data"]["source"] == "demo"
-        self.feed = Feed(cfg)
+        self.folder = Path(logbook).parent if str(logbook) != ":memory:" else None
+        self.feed = Feed(cfg, self.folder)
         self.radio.where = lambda: self.feed.receiver()
         self.picker, self.journeys = Picker(cfg["location"], self.rules()), Journeys(cfg["location"])
         self.scope = Radar(cfg["location"], cfg["radar"])
@@ -224,7 +227,7 @@ class Board:
         self.wake, self.redraw = threading.Event(), threading.Event()   # somebody has pressed a key: the next step, and the next picture, come at once
         self.watch, self.asked = watch.Watch(self), {}   # what a remote has chosen, and the flights that pages have opened for themselves
         self.drawing, self.version = False, update.version()   # an update is kept only if both are right afterwards
-        self.state = self.empty()
+        self.state, self.problem = self.empty(), None
 
     @property
     def look(self):
@@ -452,7 +455,7 @@ class Board:
             self.surprise.begin(before, time.time(), self.places())
         if moved:
             self.radio.reach = {}
-            self.feed, self.picker, self.journeys = Feed(cfg), Picker(cfg["location"], self.rules()), Journeys(cfg["location"])
+            self.feed, self.picker, self.journeys = Feed(cfg, self.folder), Picker(cfg["location"], self.rules()), Journeys(cfg["location"])
             self.scope = Radar(cfg["location"], cfg["radar"])
             self.replay.configure(cfg["location"], cfg["radar"])
             self.state = self.empty()
@@ -462,7 +465,7 @@ class Board:
             self.picker.b, self.scope.rules = self.rules(), cfg["radar"]
 
     def step(self):
-        now, status = time.time(), "ok"
+        now, status, was, self.problem = time.time(), "ok", self.problem, None
         self.surprise.step(self.cfg["look"], now, bool(self.view or self.follow or self.replay.on or self.open), self.places())
         if self.cfg["look"]["view"] == "surprise":
             self.picker.b = self.rules()   # another style may have room for more or fewer flights
@@ -475,7 +478,9 @@ class Board:
         except Exception as e:
             if now - self.good_at > 10:
                 status, self.planes = "no_data", []
-            log.warning("no aircraft data: %s", e)
+            self.problem = str(e) if self.cfg["data"]["source"] in KEYED else None   # the radio's own troubles are on the Radio tab
+            if not self.problem or self.problem != was:
+                log.warning("no aircraft data: %s", e)
         own = self.feed.heard if status == "ok" and self.source in ("receiver", "demo") else []   # only what the board's own radio hears
         self.senses.note(own, now)
         self.pulses.note(own, now)
@@ -515,7 +520,7 @@ class Board:
             radar["terrain"] = self.heights(radar["middle"], radar["range"] / PER_MI[self.look["distance_unit"]], now)
         turned = look.other_units(self.look, now)
         radar["turned"] = turned
-        self.state = {"turned": turned, "field": field, "airport": a and (a["code"], a["state"]), "rows": rows, "soon": soon, "page": page, "pages": pages, "turning": page > 1 if rules["order"] == "newest" else bool(rules.get("page_seconds")), "order": rules["order"], "extra": extra,
+        self.state = {"turned": turned, "field": field, "airport": a and (a["code"], a["state"]), "rows": rows, "soon": soon, "page": page, "pages": pages, "turning": page > 1 if rules["order"] == "newest" else bool(rules.get("page_seconds")), "order": rules["order"], "extra": extra, **({"problem": self.problem} if status == "no_data" and self.problem else {}),
                       "show": rules["show"], "status": status, "source": self.source, "mode": self.cfg["data"]["source"], "feeder": self.cfg["data"].get("feeder"),
                       "radius_mi": self.cfg["board"]["radius_mi"],
                       "radar": radar, "alert": self.alert(), **self.dress()}
