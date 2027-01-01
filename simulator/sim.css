@@ -1,0 +1,33 @@
+/* The simulator's own controls, and the room that the board leaves for them. The board's own look stays as it is. */
+:root { --sim: 56px; --row: calc((100dvh - var(--sim) - var(--foot)) / var(--rows)); }
+body { cursor: auto; padding-bottom: var(--sim); }
+#board { height: calc(100dvh - var(--sim) - var(--foot)); }
+#painted { inset: 0 0 auto; height: calc(100dvh - var(--sim)); }
+#dvr { bottom: var(--sim); } #dvr:not(.open):not(.past) { transform: translateY(calc(102% + var(--sim))); }
+#dvr-tab { bottom: var(--sim); }
+#dvr-admin, footer a, #sheet .does a { display: none; }
+@media (max-width: 640px) { #board { height: auto; min-height: calc(100dvh - var(--sim) - var(--foot)); } footer { bottom: var(--sim); } body.taped { padding-bottom: calc(var(--sim) + 130px); } }
+
+#sim-views { position: fixed; inset: auto 0 0; z-index: 9; height: var(--sim); display: flex; justify-content: center; gap: 2px; padding: 5px 6px; background: #0b1220; border-top: 1px solid #ffffff33; }
+#sim-views button { flex: 1 1 0; min-width: 0; max-width: 150px; min-height: 44px; padding: 0 2px; border: 0; border-radius: 9px; background: none; color: #d5e4f5; font: 14px/1 B612, sans-serif; cursor: pointer; }
+#sim-views [aria-pressed=true] { background: #ffd34d; color: #0b1220; font-weight: 700; }
+#sim-views #sim-open { border: 1px solid #ffffff4d; }
+@media (max-width: 430px) { #sim-views button { font-size: 13px; } }
+#sim-views :focus-visible, #sim-set :focus-visible { outline: 3px solid #fff; outline-offset: 1px; }
+
+#sim-set { margin: 0 0 0 auto; width: min(100vw, 430px); max-width: none; height: 100dvh; max-height: none; padding: 18px 18px 32px; border: 0; background: #0f1a2c; color: #fff; overflow-y: auto; overscroll-behavior: contain; font: 16px/1.45 B612, sans-serif; cursor: auto; }
+#sim-set::backdrop { background: #0006; }
+#sim-set header { display: flex; justify-content: space-between; align-items: center; }
+#sim-set h2 { color: #fff; font-size: 26px; } #sim-set h3 { margin: 24px 0 8px; font-size: 17px; color: #ffd34d; }
+#sim-set p { color: #b9c5d6; font-size: 14px; }
+#sim-set button { min-height: 44px; padding: 0 14px; border: 2px solid transparent; border-radius: 10px; background: #2c3d58; color: #fff; font: inherit; cursor: pointer; }
+#sim-set [aria-pressed=true] { border-color: #ffd34d; font-weight: 700; }
+#sim-set .row { display: flex; flex-wrap: wrap; gap: 8px; }
+#sim-set form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; } #sim-set form button, #sim-set form p { grid-column: 1 / -1; }
+#sim-set label { display: block; font-size: 14px; color: #b9c5d6; }
+#sim-set input, #sim-set select { display: block; width: 100%; min-height: 46px; margin-top: 4px; padding: 0 12px; border: 1px solid #5b6d8a; border-radius: 10px; background: #0b1220; color: #fff; font: 16px B612, sans-serif; }
+#sim-set .told { color: #ffd34d; min-height: 1.4em; }
+#sim-wait { position: fixed; inset: 0; z-index: 20; display: grid; place-content: center; justify-items: center; gap: 16px; padding: 24px; background: linear-gradient(#2f6da8, #061833 75%); text-align: center; font: 16px/1.5 B612, sans-serif; color: #d5e4f5; cursor: auto; }
+#sim-wait b { font-size: 30px; line-height: 1.15; color: #fff; }
+#sim-wait img { width: min(320px, 74vw); height: auto; }
+#sim-wait progress { width: min(320px, 74vw); height: 8px; accent-color: #ffd34d; }

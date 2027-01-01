@@ -1,0 +1,20 @@
+<nav id="sim-views" aria-label="Simulator"><button id="sim-open">Setup</button></nav>
+<dialog id="sim-set" aria-labelledby="sim-title">
+  <header><h2 id="sim-title">Simulator</h2><button id="sim-close">Done</button></header>
+  <p>Your board's own program, with invented flights. Nothing here comes from a radio or an online service.</p>
+  <h3>Place on the map</h3>
+  <div id="sim-places" class="row"></div>
+  <form id="sim-where">
+    <label>Latitude<input id="sim-lat" inputmode="text" autocomplete="off" required></label>
+    <label>Longitude<input id="sim-lon" inputmode="text" autocomplete="off" required></label>
+    <label style="grid-column:1/-1">Miles around it<select id="sim-area"><option value="auto">Automatic</option><option>5</option><option>10</option><option>20</option><option>40</option><option>75</option><option>150</option><option>250</option></select></label>
+    <button>Show this place</button><p id="sim-placed" class="told" role="status"></p>
+  </form>
+  <h3>Look</h3>
+  <form id="sim-picks" onsubmit="return false"></form>
+  <h3>Try it out</h3>
+  <div class="row"><button id="sim-drill">Practice emergency</button></div>
+  <p id="sim-told" class="told" role="status"></p>
+  <p>Tap any flight for its details. The small handle above the buttons opens the recorder, which plays back the last minutes.</p>
+</dialog>
+<div id="sim-wait" role="status"><img src="loading.webp" alt=""><b>Flight board simulator</b><progress id="sim-bar" max="1" value="0"></progress><span id="sim-step">Loading about SIZE MB, once</span></div>
