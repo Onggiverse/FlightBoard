@@ -12,6 +12,8 @@ Shows the planes over your house on a display, using a Raspberry Pi and a small 
 | Work on the code | [Build it yourself](#build-it-yourself), [Change or extend it](#change-or-extend-it) |
 | Reuse or share it | [License](#license) |
 
+This is a copy of [MikeBengtson/flight-board](https://github.com/MikeBengtson/flight-board) with two additions: [choose the area on the map](#choose-the-area-on-the-map), and [Flightradar24](#use-flightradar24-instead-of-a-radio) as a source of flights. It installs and updates from this repository, not from the original.
+
 ## What it shows
 
 Choose what fills the display from the [remote](#phone-remote) on your phone. The pictures show the board as it is now, with made-up flights around Atlanta.
@@ -216,14 +218,16 @@ The board reads readsb, tar1090, PiAware, ADSB.im and Ultrafeeder over your home
 
 Both ways install the newest version and keep it up to date. Setup takes up to an hour on a Pi 2, and the Pi restarts once at the end.
 
-- **A new or empty card:** write the ready-made image, `flight-board.img.xz` from the [newest release](https://github.com/MikeBengtson/flight-board/releases/latest), and start the Pi. It does the rest. [Steps](BUILD.md#3a-the-ready-made-card)
+- **A new or empty card:** write the ready-made image, `flight-board.img.xz` from the [newest release](https://github.com/Onggiverse/FlightBoard/releases/latest), and start the Pi. It does the rest. [Steps](BUILD.md#3a-the-ready-made-card)
 - **A Pi that already runs Raspberry Pi OS Lite:** sign in to it and run the line below. [Steps, and what it asks](BUILD.md#3b-a-pi-you-already-use)
 
   ```bash
-  curl -fsSL https://github.com/MikeBengtson/flight-board/releases/latest/download/install.sh | bash
+  curl -fsSL https://github.com/Onggiverse/FlightBoard/releases/latest/download/install.sh | bash
   ```
 
 The display then shows a web address and a six-digit code. Open the address on your phone and [set your location](BUILD.md#6-set-your-location).
+
+**Does the Pi already run the original board?** Run the same line on it once. Your settings and logbook stay, and later updates come from this repository. If its `/opt/flight-board/config.toml` has a `from` line under `[updates]`, change that to the address in [config.example.toml](config.example.toml) first.
 
 ### Choose the area on the map
 
@@ -244,7 +248,7 @@ Coordinates are in decimal degrees: latitude from -90 to 90, longitude from -180
 
 ### Choose where the flights come from
 
-Set `source` under `[data]` in `config.toml`, then restart the board:
+Set `source` under `[data]` in `config.toml`, then restart the board. On a Pi, the file is `/opt/flight-board/config.toml` and the restart is `sudo systemctl restart flight-board`. You have to sign in for that, so [install it on a Pi you already use](BUILD.md#3b-a-pi-you-already-use). Nobody can sign in to the ready-made card.
 
 | `source` | Flights come from | Needs | Cost |
 |---|---|---|---|
@@ -320,7 +324,6 @@ These are the prices of January 2027, so [check them](https://fr24api.flightrada
 - **Heights the board hides are not paid for:** it asks only for those between `min_altitude_ft` and `max_altitude_ft`.
 - Between two answers the flights stand still on the map.
 - The logbook, stats, DVR, signal bars and emergency alerts count only what your own radio hears, so they stay empty.
-- Updates of the original project replace the board's files. While this source is only in your own copy, set `auto = false` under `[updates]`.
 
 **Not tried yet:** the real service with a real key. The tests use made-up answers in the form that its documents describe.
 
@@ -331,8 +334,8 @@ These are the prices of January 2027, so [check them](https://fr24api.flightrada
 Needs Python 3.11 or newer, and nothing else.
 
 ```bash
-git clone https://github.com/MikeBengtson/flight-board.git
-cd flightpi
+git clone https://github.com/Onggiverse/FlightBoard.git
+cd FlightBoard
 python3 -m board --demo
 ```
 
@@ -364,7 +367,9 @@ python3 -m unittest
 
 ### Publish your own version
 
-Boards update from the address under `[updates]` in `config.example.toml`. To run your own:
+Boards update from the newest release at the address under `[updates]` in `config.example.toml`, never straight from the code. In this repository, a raised number in `VERSION` on `main` is enough: GitHub Actions tests it and publishes the release.
+
+To run boards from another repository:
 
 1. Raise the number in `VERSION`, such as `2026.12.27.1`. Boards install only a higher number.
 2. Commit, then run `tools/publish.sh OWNER/NAME` with your own public repository. It makes a clean copy in `dist/public` that points at that repository. It has none of your private history, and the tool stops if it finds an email address, a password, a key, or a word from your own `private-words.txt`.

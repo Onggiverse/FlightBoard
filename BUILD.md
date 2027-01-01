@@ -90,7 +90,7 @@ Both install the newest version, and the board then keeps itself up to date.
 
 **This erases the card.**
 
-1. On your computer, download `flight-board.img.xz` from the [newest release](https://github.com/MikeBengtson/flight-board/releases/latest). There is no need to unpack it.
+1. On your computer, download `flight-board.img.xz` from the [newest release](https://github.com/Onggiverse/FlightBoard/releases/latest). There is no need to unpack it.
 2. Install [Raspberry Pi Imager](https://www.raspberrypi.com/software/) and open it.
 3. Put the microSD card in your computer.
 4. In Imager, choose your Pi model. For the operating system, scroll to the bottom, choose **Use custom**, and pick the file you downloaded.
@@ -131,7 +131,7 @@ This needs **Raspberry Pi OS Lite** based on Debian 13 (trixie), from November 2
 2. Run this on the Pi:
 
    ```bash
-   curl -fsSL https://github.com/MikeBengtson/flight-board/releases/latest/download/install.sh | bash
+   curl -fsSL https://github.com/Onggiverse/FlightBoard/releases/latest/download/install.sh | bash
    ```
 
 3. Answer what it asks. It asks only for what is missing:
