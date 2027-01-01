@@ -242,6 +242,30 @@ The radar and the 3D airspace are centered on your coordinates. Set them, and ho
 
 Coordinates are in decimal degrees: latitude from -90 to 90, longitude from -180 to 180, with a minus sign for south and west. The board has no place of its own, so it asks for one until both are set. [More about the area](HELP.md#the-area-on-the-map)
 
+### Choose where the flights come from
+
+Set `source` under `[data]` in `config.toml`, then restart the board:
+
+| `source` | Flights come from | Needs | Cost |
+|---|---|---|---|
+| `"receiver"` (default) | Your own radio | An antenna and dongle, or [another receiver at home](BUILD.md#use-a-receiver-you-already-have) | Free |
+| `"online"` | [adsb.lol](https://adsb.lol), or [adsb.fi](https://adsb.fi) as a backup, every 5 seconds | Only internet | Free |
+| `"auto"` | Your own radio, and the free online source whenever the radio stops | Radio and internet | Free |
+| `"flightradar24"` | [Flightradar24](#use-flightradar24-instead-of-a-radio) | Your own API key | Paid, by the aircraft |
+
+To run without a radio for free, copy `config.example.toml` to `config.toml` if you have none yet, and set:
+
+```toml
+[location]
+lat = 33.6407
+lon = -84.4277
+
+[data]
+source = "online"
+```
+
+The logbook, stats, DVR, signal bars and emergency alerts count only what your own radio hears, so they stay empty with an online source. An online source is sent the area around your location.
+
 ### Use Flightradar24 instead of a radio
 
 Without a radio, the board can take its flights from the official [Flightradar24 API](https://fr24api.flightradar24.com). **It costs money for every aircraft in every answer, and the smallest plan does not pay for a board that runs all day.** To run all day for free, set `source = "online"` under `[data]` instead. It needs no key, and asks adsb.lol and adsb.fi every 5 seconds.
